@@ -3,11 +3,14 @@ Disable specific payment methods on checkout page when cart have at least one pr
 
 ### Screenshots
 
+#### Admin Configuration
+![Admin Configuration](assets/Admin.png)
+
 #### Cash on delivery method will display before added module
-[![Checkout-1.png](https://i.postimg.cc/ZnLKVsmx/Checkout-1.png)](https://postimg.cc/64yXQ0y8)
+![Checkout Before](assets/Checkout.png)
 
 #### After adding module cashondelivery method will not display
-[![Checkout.png](https://i.postimg.cc/RC1FShtJ/Checkout.png)](https://postimg.cc/dD1vnq4J)
+![Checkout After](assets/Checkout_1.png)
 
 ## Installation
 
