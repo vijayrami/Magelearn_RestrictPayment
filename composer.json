@@ -1,19 +1,22 @@
+
 {
     "name": "magelearn/module-restrictpayment",
-    "description": "Disable specific payment methods on checkout page when cart have at least one product from specific category.",
+    "description": "Restrict payment methods based on product category hierarchy in the shopping cart.",
     "type": "magento2-module",
     "license": "OSL-3.0",
+    "version": "1.0.0",
     "authors": [
         {
-            "email": "info@mage2gen.com",
-            "name": "Mage2Gen"
-        },
-        {
-            "email": "vijaymrami@gmail.com",
-            "name": "vijay rami"
+            "name": "Vijay Rami",
+            "email": "vijaymrami@gmail.com"
         }
     ],
-    "minimum-stability": "dev",
+    "require": {
+        "php": "^8.1",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-checkout": "*"
+    },
     "autoload": {
         "files": [
             "registration.php"

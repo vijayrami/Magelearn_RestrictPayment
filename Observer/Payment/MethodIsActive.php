@@ -1,89 +1,84 @@
 <?php
 
+declare(strict_types=1);
 
 namespace Magelearn\RestrictPayment\Observer\Payment;
 
-use Magento\Checkout\Model\Cart;
+use Magelearn\RestrictPayment\Helper\Data as DataHelper;
+use Magelearn\RestrictPayment\Model\CategoryMatcher;
 use Magento\Checkout\Model\Session;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
-use Magento\Catalog\Api\ProductRepositoryInterface;
-use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\Exception\NoSuchEntityException;
-use Magelearn\RestrictPayment\Helper\Data as DataHelper;
 
 class MethodIsActive implements ObserverInterface
 {
-
-    protected $_cart;
-    protected $_checkoutSession;
-    protected $productRepository;
-    protected $dataHelper;
+    private const RESTRICTED_PAYMENT_METHOD = 'cashondelivery';
 
     public function __construct(
-        Cart $cart,
-        Session $checkoutSession,
-        ProductRepositoryInterface $productRepository,
-        DataHelper $dataHelper
-    )
-    {
-        $this->_cart = $cart;
-        $this->_checkoutSession = $checkoutSession;
-        $this->productRepository = $productRepository;
-        $this->dataHelper = $dataHelper;
+        private readonly Session $checkoutSession,
+        private readonly CategoryMatcher $categoryMatcher,
+        private readonly DataHelper $dataHelper
+    ) {
     }
 
     /**
-     * Execute observer
-     *
-     * @param Observer $observer
-     * @return void
-     * @throws LocalizedException
-     * @throws NoSuchEntityException
+     * Disable payment method when cart contains a restricted category.
      */
-    public function execute(Observer $observer)
+    public function execute(Observer $observer): void
     {
-        $quote = $this->getCheckoutSession()->getQuote();
-        $categoryID = $this->getCategoryId(); //Add your category ID to disable specific payment method on its products
-        $items = $quote->getAllItems();
-        $flag = false;
-        foreach($items as $item) {
-            $product = $this->getProduct($item->getProductId());
-            $categoryIds = $product->getCategoryIds();
-            if(in_array($categoryID, $categoryIds)){
-                $flag = true;
-                break;
-            }
+        $methodInstance = $observer->getEvent()->getMethodInstance();
+
+        if (
+            $methodInstance->getCode()
+            !== self::RESTRICTED_PAYMENT_METHOD
+        ) {
+            return;
         }
-        // you can replace "cashondelivery" with your required payment method code to disable it
-        if($flag == true && $observer->getEvent()->getMethodInstance()->getCode()=="cashondelivery"){
-            $checkResult = $observer->getEvent()->getResult();
-            $checkResult->setData('is_available', false);
+
+        $configuredCategoryIds = $this->getConfiguredCategoryIds();
+
+        if ($configuredCategoryIds === []) {
+            return;
         }
-    }
-    public function getProduct($productId)
-    {
-        return $product = $this->productRepository->getById($productId);
-    }
-    public function getCart()
-    {
-        return $this->_cart;
+
+        $quote = $this->checkoutSession->getQuote();
+
+        $productIds = [];
+
+        foreach ($quote->getAllItems() as $item) {
+            $productIds[] = (int) $item->getProductId();
+        }
+
+        $hasMatchingCategory = $this->categoryMatcher->hasMatchingCategory(
+            $productIds,
+            $configuredCategoryIds,
+            (int) $quote->getStoreId()
+        );
+
+        if ($hasMatchingCategory) {
+            $observer->getEvent()
+                ->getResult()
+                ->setData('is_available', false);
+        }
     }
 
-    public function getCheckoutSession()
-    {
-        return $this->_checkoutSession;
-    }
-    
     /**
-     * Get category ID
+     * Retrieve configured category IDs.
      *
-     * @return integer|null
-     * @throws NoSuchEntityException
+     * @return int[]
      */
-    public function getCategoryId()
+    private function getConfiguredCategoryIds(): array
     {
-        $categoryId = $this->dataHelper->getConfig('magelearn_restrictPayment/categoryselection_setting/categorylist');
-        return $categoryId;
+        $configuredValue = (string) $this->dataHelper->getConfig(
+            'magelearn_restrictPayment/categoryselection_setting/categorylist'
+        );
+
+        if ($configuredValue === '') {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(
+            array_map('intval', explode(',', $configuredValue))
+        )));
     }
 }

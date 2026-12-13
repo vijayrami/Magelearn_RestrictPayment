@@ -10,8 +10,14 @@
             <resource>Magelearn_RestrictPayment::config_restrictPayment</resource>
             <group id="categoryselection_setting" translate="label" type="text" sortOrder="2" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Settings</label>
-                    <field id="categorylist" translate="label" type="select" sortOrder="2" showInDefault="1" showInWebsite="1" showInStore="1">
-                        <label>Please Select Category</label>
+                    <field id="categorylist"
+                        translate="label"
+                        type="multiselect"
+                        sortOrder="2"
+                        showInDefault="1"
+                        showInWebsite="1"
+                        showInStore="1">
+                        <label>Please Select Categories</label>
                         <source_model>Magelearn\RestrictPayment\Model\Config\Source\Categorylist</source_model>
                     </field>
             </group>
