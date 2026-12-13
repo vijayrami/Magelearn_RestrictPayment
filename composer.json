@@ -1,4 +1,3 @@
-
 {
     "name": "magelearn/module-restrictpayment",
     "description": "Restrict payment methods based on product category hierarchy in the shopping cart.",
